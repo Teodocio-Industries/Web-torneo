@@ -19,21 +19,3 @@
   border-bottom: 1px solid var(--linea);
 }
 .roster-head h3 { margin: 0; font-size: 18px; }
-.buscador-jugadores {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 520px;
-  margin-bottom: 20px;
-}
-.buscador-jugadores input {
-  flex: 1;
-  min-width: 0;
-  background: #0a0e14;
-  border: 1px solid var(--linea);
-  color: var(--texto);
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 14px;
-}
-.buscador-jugadores input:focus { outline: none; border-color: var(--naranja); }

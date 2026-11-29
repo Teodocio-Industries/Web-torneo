@@ -4,11 +4,8 @@ import { supabase } from '../../lib/supabaseClient'
 import { useRealtimeRefresh } from '../../lib/useRealtimeRefresh'
 import TeamBadge from '../../components/TeamBadge/TeamBadge'
 import { useAuth } from '../../context/AuthContext'
+import { normalizar, filtrarJugadores } from '../../lib/buscar'
 import './Jugadores.css'
-
-// Normaliza para buscar sin importar mayúsculas ni tildes (José = jose).
-const normalizar = (v) =>
-  String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 
 export default function Jugadores() {
   const { profile, myPlayers } = useAuth()
@@ -62,11 +59,7 @@ export default function Jugadores() {
 
   // Búsqueda por nombre, dorsal, posición o equipo, sobre todos los jugadores del torneo.
   const termino = normalizar(busqueda)
-  const resultados = termino
-    ? players.filter((p) =>
-        [p.full_name, p.dorsal, p.position, p.teams?.name].some((campo) => normalizar(campo).includes(termino))
-      )
-    : []
+  const resultados = termino ? filtrarJugadores(players, busqueda) : []
 
   return (
     <main className="page jugadores-page">

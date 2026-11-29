@@ -6,6 +6,7 @@ import Bracket from '../../components/Bracket/Bracket'
 import TeamBadge from '../../components/TeamBadge/TeamBadge'
 import TournamentStats from '../../components/TournamentStats/TournamentStats'
 import { useAuth } from '../../context/AuthContext'
+import { filtrarJugadores } from '../../lib/buscar'
 import './Torneos.css'
 
 export default function Torneos() {
@@ -20,6 +21,7 @@ export default function Torneos() {
   const [standings, setStandings] = useState([])
   const [players, setPlayers] = useState([])
   const [loading, setLoading] = useState(true)
+  const [busqueda, setBusqueda] = useState('')
 
   const loadTournaments = useCallback(async () => {
     const { data } = await supabase.from('tournaments').select('*').order('created_at', { ascending: false })
@@ -64,6 +66,7 @@ export default function Torneos() {
   const selectedMatches = matches.filter((match) => match.bracket_id === selectedBracket?.id)
   const myTeamId = myPlayers.find((mp) => mp.tournament_id === selectedId)?.team_id || null
   const groups = [...new Set(standings.map((s) => s.group_name))]
+  const jugadoresFiltrados = filtrarJugadores(players, busqueda)
 
   if (loading) return <div className="loading-screen">Cargando torneos…</div>
 
@@ -89,7 +92,7 @@ export default function Torneos() {
                 <button
                   key={t.id}
                   className={`tarjeta-torneo ${t.id === selectedId ? 'is-active' : ''}`}
-                  onClick={() => setSelectedId(t.id)}
+                  onClick={() => { setSelectedId(t.id); setBusqueda('') }}
                   aria-pressed={t.id === selectedId}
                 >
                   {t.image_url && <img src={t.image_url} alt="" className="tarjeta-torneo__img" />}
@@ -182,10 +185,25 @@ export default function Torneos() {
           <div className="card">
             <h3>Todos los jugadores</h3>
             <p className="mini">Haz clic en un jugador para ver su página individual con estadísticas y gráficos.</p>
+            <div className="buscador-jugadores">
+              <input
+                type="search"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Buscar jugador por nombre, dorsal, posición o equipo…"
+                aria-label="Buscar jugador"
+              />
+              {busqueda && (
+                <button type="button" className="btn ghost small" onClick={() => setBusqueda('')}>Limpiar</button>
+              )}
+            </div>
+            {jugadoresFiltrados.length === 0 ? (
+              <div className="empty">No se encontraron jugadores para “{busqueda.trim()}”.</div>
+            ) : (
             <table>
               <thead><tr><th>Jugador</th><th>Equipo</th><th>Pts</th><th>Ast</th><th>Estado</th></tr></thead>
               <tbody>
-                {players.map((p) => (
+                {jugadoresFiltrados.map((p) => (
                   <tr key={p.id}>
                     <td><Link className="link-jugador" to={`/jugador/${p.id}`}>{p.full_name}</Link></td>
                     <td className="team-cell">{p.teams && <TeamBadge team={p.teams} size="sm" />}{p.teams?.name || '—'}</td>
@@ -196,6 +214,7 @@ export default function Torneos() {
                 ))}
               </tbody>
             </table>
+            )}
           </div>
         </div>
       )}
