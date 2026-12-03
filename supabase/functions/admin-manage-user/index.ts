@@ -22,8 +22,14 @@ Deno.serve(async (request) => {
 
     const url = Deno.env.get('SUPABASE_URL') || ''
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || ''
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY') || ''
     const admin = createClient(url, serviceKey)
-    const { data: userData, error: userError } = await admin.auth.getUser(token)
+    // La sesión se valida con la clave pública y el encabezado del visitante.
+    // El cliente de servicio queda reservado para las operaciones administrativas.
+    const visitante = createClient(url, anonKey, {
+      global: { headers: { Authorization: authorization } },
+    })
+    const { data: userData, error: userError } = await visitante.auth.getUser()
     if (userError || !userData.user) return response({ error: 'Sesión no válida' }, 401)
 
     const { data: caller } = await admin.from('profiles').select('role').eq('id', userData.user.id).single()

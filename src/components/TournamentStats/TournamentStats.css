@@ -5,3 +5,23 @@
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
 }
+
+.estadisticas-triples { margin-top: 16px; }
+.estadisticas-triples__encabezado {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.estadisticas-triples__encabezado h3 { margin: 2px 0 0; }
+.estadisticas-triples__selector { display: grid; gap: 5px; min-width: 210px; font-size: 12px; color: var(--texto-tenue); }
+.estadisticas-triples__selector select { min-height: 36px; padding: 0 10px; border: 1px solid var(--linea); border-radius: 7px; color: var(--texto); background: var(--panel-2); font: inherit; }
+.estadisticas-triples__tabla { overflow-x: auto; margin-top: 4px; }
+.estadisticas-triples__tabla table { min-width: 620px; }
+.estadisticas-triples__tabla td:first-child { color: var(--naranja); font-weight: 700; }
+
+@media (max-width: 560px) {
+  .estadisticas-triples__encabezado { align-items: stretch; flex-direction: column; }
+  .estadisticas-triples__selector { min-width: 0; width: 100%; }
+}
